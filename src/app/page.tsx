@@ -1,5 +1,23 @@
-import HomeClient from "@/components/HomeClient";
+import SiteChrome from "@/portfolio/SiteChrome";
+import Hero from "@/portfolio/Hero";
+import Journey from "@/portfolio/Journey";
+import Toolkit from "@/portfolio/Toolkit";
+import Mentoring from "@/portfolio/Mentoring";
+import Life from "@/portfolio/Life";
+import Footer from "@/portfolio/Footer";
 
 export default function Home() {
-  return <HomeClient />;
+  return (
+    <>
+      <SiteChrome />
+      <main>
+        <Hero />
+        <Journey />
+        <Toolkit />
+        <Mentoring />
+        <Life />
+      </main>
+      <Footer />
+    </>
+  );
 }

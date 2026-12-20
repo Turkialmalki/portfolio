@@ -26,6 +26,8 @@ export default function LenisProvider({
   children: React.ReactNode;
 }) {
   useEffect(() => {
+    // The portfolio uses native scrolling for its scroll-linked animations.
+    if (document.getElementById("portfolio-home")) return;
     if (window.matchMedia("(pointer: coarse)").matches) return;
 
     const lenis = new Lenis({
