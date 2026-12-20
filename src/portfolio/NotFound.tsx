@@ -89,30 +89,6 @@ const useTheme = storedSetting<Theme>(
 
 // ---------- font ----------
 
-const FONT_BASE =
-    "/fonts/thmanyahsans-"
-
-function useThmanyah(enabled: boolean) {
-    useEffect(() => {
-        if (!enabled || document.getElementById("nf-thmanyah")) return
-        const faces: [string, number][] = [
-            ["Regular", 400],
-            ["Medium", 500],
-            ["Bold", 700],
-            ["Black", 900],
-        ]
-        const style = document.createElement("style")
-        style.id = "nf-thmanyah"
-        style.textContent = faces
-            .map(
-                ([name, weight]) =>
-                    `@font-face{font-family:"Thmanyah";src:url(${FONT_BASE}${name}.woff2) format("woff2");font-weight:${weight};font-display:swap}`
-            )
-            .join("")
-        document.head.appendChild(style)
-    }, [enabled])
-}
-
 // Circular reveal from a point, using the View Transitions API when the
 // browser has it. Without it the colours simply cross-fade.
 function revealFrom(
@@ -604,7 +580,7 @@ export default function NotFound(props) {
         background = "#F7F9FC",
         inkDark = "#F0F0EF",
         backgroundDark = "#0B0E14",
-        font = '"Thmanyah", "IBM Plex Sans Arabic", system-ui, sans-serif',
+        font = "var(--font-thmanyah)",
         minHeight = 820,
     } = props
 
@@ -619,7 +595,7 @@ export default function NotFound(props) {
     const t = TEXT[lang]
     const title = lang === "ar" ? titleAr : titleEn
 
-    useThmanyah(font.includes("Thmanyah"))
+
 
     const toggleTheme = (from: HTMLElement) =>
         revealFrom(from, () => setTheme(dark ? "light" : "dark"), !still)

@@ -1,3 +1,4 @@
+import PortfolioFonts from "@/portfolio/PortfolioFonts";
 import SiteChrome from "@/portfolio/SiteChrome";
 import Hero from "@/portfolio/Hero";
 import Journey from "@/portfolio/Journey";
@@ -9,6 +10,7 @@ import Footer from "@/portfolio/Footer";
 export default function Home() {
   return (
     <>
+      <PortfolioFonts />
       <SiteChrome />
       <main>
         <Hero />
