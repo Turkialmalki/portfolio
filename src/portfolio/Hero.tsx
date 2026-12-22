@@ -27,7 +27,7 @@ function Fan({ props, ar, products }) {
         ? [
               "على المسرح",
               "ورش العمل",
-              "تركي المالكي",
+              "تركي",
               "بيس بوكس",
               "مناسب",
               "مسرّعة أعمال الأفلام",
@@ -39,7 +39,7 @@ function Fan({ props, ar, products }) {
         : [
               "On stage",
               "Workshop",
-              "Turki Almalki",
+              "Turki",
               "BaseBox",
               "Munaaseb",
               "Film Business Accelerator",
@@ -49,10 +49,11 @@ function Fan({ props, ar, products }) {
               "Emkan",
           ]
     const asset = (i) => props["art" + ids[i]]
-    const title = (i) =>
-        props[(ar ? "arCap" : "enCap") + ids[i]] ||
-        asset(i)?.alt ||
-        labels[ids[i]]
+    const title = (i) => {
+        const label = props[(ar ? "arCap" : "enCap") + ids[i]] || asset(i)?.alt || labels[ids[i]]
+        if (ids[i] === 2 && (label === "Turki Almalki" || label === "تركي المالكي")) return ar ? "تركي" : "Turki"
+        return !ar && /[\u0600-\u06ff]/.test(label) ? labels[ids[i]] : label
+    }
     const move = (n) => {
         hover(-1)
         set((v) => (v + n + 5) % 5)
@@ -384,11 +385,11 @@ export default function Hero(props) {
         if (el.current) return animatePortfolio(el.current)
     }, [still, lang])
     const name = ar
-        ? props.arName || "تركي المالكي"
-        : props.enName || "Turki Almalki"
+        ? (props.arName !== "تركي المالكي" && props.arName) || "تركي"
+        : (props.enName !== "Turki Almalki" && props.enName) || "Turki"
     const subtitle = ar
         ? props.arLine || "فكرتك اللي مأجلها؟ خلني أبنيها لك"
-        : props.enLine || "I lead engineering teams and build digital products."
+        : (props.enLine !== "I lead engineering teams and build digital products." && props.enLine) || "That idea you’ve been putting off? Let me build it for you."
     const jump = (e, contact) => {
         const d = e.currentTarget.ownerDocument
         const target = d.querySelector(contact ? "#contact-footer" : "#journey")
@@ -437,7 +438,7 @@ export default function Hero(props) {
                     <p>{subtitle}</p>
                 </div>
                 <a className="folio-paths" href="#journey" onClick={(e) => { e.preventDefault(); jump(e, false) }}>
-                    <span>{ar ? "مرّر لتبدأ الرحلة" : "Scroll to begin"}</span>
+                    <span>{ar ? "مرّر لتبدأ الرحلة" : "Scroll to start the journey"}</span>
                 </a>
                 <div
                     className="folio-index"
