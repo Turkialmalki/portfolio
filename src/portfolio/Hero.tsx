@@ -383,7 +383,7 @@ export default function Hero(props) {
         ? props.arName || "تركي المالكي"
         : props.enName || "Turki Almalki"
     const subtitle = ar
-        ? props.arLine || "أقود فرق هندسة البرمجيات وأبني منتجات رقمية."
+        ? props.arLine || "فكرتك اللي مأجلها؟ خلني أبنيها لك"
         : props.enLine || "I lead engineering teams and build digital products."
     const jump = (e, contact) => {
         const d = e.currentTarget.ownerDocument
@@ -412,7 +412,7 @@ export default function Hero(props) {
             <style>{styles}</style>
             <style>
                 {
-                    ':root{--folio27:var(--font-thmanyah)}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18),:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18) :is(h1,h2,h3,p,button,a,small,strong){font-family:var(--folio27)!important}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18)[dir=rtl]{--folio27:var(--font-thmanyah)}\n#portfolio-home h1{font-weight:700;letter-spacing:-.044em}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18)[dir=rtl] :is(h1,h2,h3,p,button){letter-spacing:normal!important;line-height:1.42}\n#portfolio-home .folio-intro p{font-weight:400;line-height:1.5}\n#portfolio-home .folio-paths button:first-child{background:#0066cc;color:#fff;font-size:17px;font-weight:500;letter-spacing:-.015em;min-height:48px;border:0;box-shadow:none;border-radius:999px;padding:0 23px;gap:9px;white-space:nowrap;transition:background .16s,transform .16s}\n#portfolio-home .folio-paths button:hover{background:#075cb2;transform:none}\n#portfolio-home .folio-paths button:active{transform:scale(.97);background:#004995}\n#portfolio-home .folio-paths button:focus-visible{outline:3px solid #208cff;outline-offset:4px}\n#portfolio-home .folio-paths button svg{width:15px;height:15px;stroke-width:1.85}\n@media(prefers-reduced-motion:reduce){#portfolio-home .folio-paths button,#portfolio-home .folio-paths button svg{transition:none;transform:none}}'
+                    ':root{--folio27:var(--font-thmanyah)}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18),:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18) :is(h1,h2,h3,p,button,a,small,strong){font-family:var(--folio27)!important}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18)[dir=rtl]{--folio27:var(--font-thmanyah)}\n#portfolio-home h1{font-weight:700;letter-spacing:-.044em}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18)[dir=rtl] :is(h1,h2,h3,p,button){letter-spacing:normal!important;line-height:1.42}\n#portfolio-home .folio-intro p{font-weight:400;line-height:1.5}\n#portfolio-home .folio-paths button:first-child{background:linear-gradient(160deg,#303642,#12151c 82%);color:#fff;font-size:16px;font-weight:600;letter-spacing:-.012em;min-height:52px;gap:18px;border:1px solid #ffffff29;border-radius:999px;padding:6px;padding-inline-start:23px;white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff20,0 2px 4px #101a3014,0 8px 19px -8px #101a3052;transition:transform .24s,box-shadow .24s}\n#portfolio-home[dir=rtl] .folio-paths button:first-child{font-size:18px;letter-spacing:normal;min-width:150px;justify-content:space-between}\n#portfolio-home .folio-paths button svg{box-sizing:border-box;width:36px;height:36px;padding:9px;flex:none;border-radius:50%;background:#f2f6ff;color:#172035;transition:background .24s,color .24s}\n#portfolio-home .folio-paths button svg path{transition:transform .25s cubic-bezier(.2,.8,.2,1)}\n@media(hover:hover){#portfolio-home .folio-paths button:first-child:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff20,0 12px 23px -9px #101a3066}#portfolio-home .folio-paths button:hover svg{background:#cde4ff;transform:none}#portfolio-home .folio-paths button:hover path{transform:translateY(1.5px)}}\n#portfolio-home .folio-paths button:first-child:active{transform:scale(.97)}\n#portfolio-home .folio-paths button:focus-visible{outline:3px solid #208cff;outline-offset:4px}\n@media(prefers-reduced-motion:reduce){#portfolio-home .folio-paths button:first-child,#portfolio-home .folio-paths button svg,#portfolio-home .folio-paths button svg path{transition:none!important;transform:none!important}}'
                 }
             </style>
             <style>
@@ -436,7 +436,7 @@ export default function Hero(props) {
                     aria-label={ar ? "روابط سريعة" : "Quick links"}
                 >
                     <button type="button" onClick={(e) => jump(e, false)}>
-                        {ar ? "استكشف رحلتي" : "Explore my journey"}
+                        {ar ? "تعال معي" : "Explore my journey"}
                         <svg
                             width="16"
                             height="16"
@@ -447,7 +447,7 @@ export default function Hero(props) {
                             strokeWidth="1.6"
                             strokeLinecap="round"
                         >
-                            <path d="M2.75 5.5 8 10.75 13.25 5.5" />
+                            <path d="M8 2.5v11M3 8.5l5 5 5-5" />
                         </svg>
                     </button>
                 </nav>
