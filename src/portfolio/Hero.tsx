@@ -291,6 +291,8 @@ function animatePortfolio(root: HTMLElement) {
         if (Math.abs(target - current) > 0.00015) schedule()
         else current = target
         const p = current
+        panel.style.setProperty("--cue-alpha", String(1 - clamp(p * 7)))
+        panel.toggleAttribute("data-cue-away", p >= 1 / 7)
         const split = ease(p / 0.34),
             change = ease((p - 0.36) / 0.19),
             gather = ease((p - 0.58) / 0.32)
@@ -412,7 +414,7 @@ export default function Hero(props) {
             <style>{styles}</style>
             <style>
                 {
-                    ':root{--folio27:var(--font-thmanyah)}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18),:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18) :is(h1,h2,h3,p,button,a,small,strong){font-family:var(--folio27)!important}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18)[dir=rtl]{--folio27:var(--font-thmanyah)}\n#portfolio-home h1{font-weight:700;letter-spacing:-.044em}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18)[dir=rtl] :is(h1,h2,h3,p,button){letter-spacing:normal!important;line-height:1.42}\n#portfolio-home .folio-intro p{font-weight:400;line-height:1.5}\n#portfolio-home .folio-paths button:first-child{background:linear-gradient(160deg,#303642,#12151c 82%);color:#fff;font-size:16px;font-weight:600;letter-spacing:-.012em;min-height:52px;gap:18px;border:1px solid #ffffff29;border-radius:999px;padding:6px;padding-inline-start:23px;white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff20,0 2px 4px #101a3014,0 8px 19px -8px #101a3052;transition:transform .24s,box-shadow .24s}\n#portfolio-home[dir=rtl] .folio-paths button:first-child{font-size:18px;letter-spacing:normal;min-width:150px;justify-content:space-between}\n#portfolio-home .folio-paths button svg{box-sizing:border-box;width:36px;height:36px;padding:9px;flex:none;border-radius:50%;background:#f2f6ff;color:#172035;transition:background .24s,color .24s}\n#portfolio-home .folio-paths button svg path{transition:transform .25s cubic-bezier(.2,.8,.2,1)}\n@media(hover:hover){#portfolio-home .folio-paths button:first-child:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff20,0 12px 23px -9px #101a3066}#portfolio-home .folio-paths button:hover svg{background:#cde4ff;transform:none}#portfolio-home .folio-paths button:hover path{transform:translateY(1.5px)}}\n#portfolio-home .folio-paths button:first-child:active{transform:scale(.97)}\n#portfolio-home .folio-paths button:focus-visible{outline:3px solid #208cff;outline-offset:4px}\n@media(prefers-reduced-motion:reduce){#portfolio-home .folio-paths button:first-child,#portfolio-home .folio-paths button svg,#portfolio-home .folio-paths button svg path{transition:none!important;transform:none!important}}'
+                    ':root{--folio27:var(--font-thmanyah)}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18),:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18) :is(h1,h2,h3,p,button,a,small,strong){font-family:var(--folio27)!important}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18)[dir=rtl]{--folio27:var(--font-thmanyah)}\n#portfolio-home h1{font-weight:700;letter-spacing:-.044em}\n:is(#portfolio-home,#journey,#mentoring,#life,#contact-footer,#stack,.story18)[dir=rtl] :is(h1,h2,h3,p,button){letter-spacing:normal!important;line-height:1.42}\n#portfolio-home .folio-intro p{font-weight:400;line-height:1.5}\n'
                 }
             </style>
             <style>
@@ -431,26 +433,22 @@ export default function Hero(props) {
                 <div className="folio-intro">
                     <p>{subtitle}</p>
                 </div>
-                <nav
-                    className="folio-paths"
-                    aria-label={ar ? "روابط سريعة" : "Quick links"}
-                >
-                    <button type="button" onClick={(e) => jump(e, false)}>
-                        {ar ? "تعال معي" : "Explore my journey"}
-                        <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 16 16"
-                            aria-hidden="true"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                        >
-                            <path d="M8 2.5v11M3 8.5l5 5 5-5" />
-                        </svg>
-                    </button>
-                </nav>
+                <a className="folio-paths" href="#journey"
+                    aria-label={ar ? "تعال معي، مرّر للأسفل أو انتقل إلى رحلتي" : "Scroll down or go to my journey"}
+                    onClick={(e) => { e.preventDefault(); jump(e, false) }}>
+                    <span>{ar ? "تعال معي" : "Scroll down"}</span>
+                    <svg aria-hidden="true" viewBox="0 0 116 56" fill="none">
+                        <path d="M12 8C32 0 58 5 58 31" stroke="currentColor" opacity=".38" strokeWidth="1.6" strokeLinecap="round" strokeDasharray=".5 4.7"/>
+                        <g className="cueFlight">
+                            <path d="M58 40L49.5 20L58 24L66.5 20Z" fill="#3978dc" stroke="#3978dc" strokeWidth="1.5" strokeLinejoin="round"/>
+                            <path d="M58 40V24L66.5 20Z" fill="#85b9ff"/>
+                        </g>
+                        <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                            <path className="cueDown" d="M52 42l6 4 6-4"/>
+                            <path className="cueDown" d="M52 48l6 4 6-4"/>
+                        </g>
+                    </svg>
+                </a>
                 <div
                     className="folio-index"
                     role="group"
@@ -492,6 +490,34 @@ export default function Hero(props) {
 }
 
 const styles = `
+#portfolio-home a.folio-paths{width:max-content;min-width:104px;gap:0;flex-direction:column;z-index:3;color:var(--text-primary,#202731);text-decoration:none;font-size:14px;font-weight:550;line-height:1.4;animation:none;opacity:var(--cue-alpha,1)}
+#portfolio-home[dir=rtl] a.folio-paths{font-size:16px}
+.folio-paths span{opacity:.8}
+.folio-paths svg{width:auto;height:clamp(37px,6.2svh,54px);overflow:visible}
+[dir=rtl] .folio-paths svg{scale:-1 1}
+.folio-paths:focus-visible{outline:2px solid #3978dc;outline-offset:4px}
+.folio-paths:hover span{color:#3276d8;opacity:1}
+.cueFlight{transform-origin:58px 30px}
+.cueDown{opacity:.5}
+@media(prefers-reduced-motion:no-preference){
+.cueFlight{animation:cueApproach 2.9s ease-in-out infinite}
+.cueDown{animation:cueSignal 2.9s ease-in-out infinite}
+.cueDown:last-child{animation-delay:.16s}
+.folio-stage[data-cue-away] .folio-paths:not(:focus-visible){visibility:hidden}
+.folio-stage[data-cue-away] .folio-paths svg *{animation-play-state:paused}
+}
+@keyframes cueApproach{
+0%,100%{opacity:0;transform:translate(-44px,-22px) rotate(-106deg) scale(.48)}
+14%{opacity:1}
+28%{transform:translate(-17px,-25px) rotate(-70deg) scale(.78)}
+48%{transform:translate(-2px,-12px) rotate(-18deg)}
+64%,84%{opacity:1;transform:translateY(0)}
+94%{opacity:0;transform:translateY(5px) scale(.8)}
+}
+@keyframes cueSignal{0%,44%,100%{opacity:.26;transform:translateY(-1px)}68%{opacity:.95;transform:translateY(2px)}}
+@media(max-height:670px){.folio-paths svg{height:32px}#portfolio-home a.folio-paths{top:84%;font-size:13px}}
+@media(orientation:landscape) and (min-width:520px) and (max-height:570px){#portfolio-home a.folio-paths{justify-self:center}}
+
 .folio-film{width:100%;height:213svh;min-height:550px;background:var(--bg-primary,#fbfbfc);color:var(--text-primary,#101114);font-family:var(--font-thmanyah,"Thmanyah Sans",system-ui,sans-serif);position:relative}
 .folio-stage{position:sticky;top:0;height:100svh;min-height:550px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 35%,rgba(117,151,204,.13),transparent 66%)}
 .folio-art{position:absolute;inset:0;pointer-events:none}
@@ -507,9 +533,9 @@ const styles = `
 .folio-intro{top:74.5%;pointer-events:none}
 .folio-intro p{font-size:clamp(15px,1.44vw,21px);line-height:1.6;color:var(--text-secondary,#545761);margin:0 auto;max-width:46ch;text-wrap:balance}
 .folio-paths{top:84%;display:flex;align-items:center;justify-content:center;gap:10px}
-.folio-paths button{font:inherit;font-size:15px;font-weight:650;display:inline-flex;align-items:center;gap:10px;justify-content:center;border-radius:50px;min-height:46px;border:1px solid var(--border-subtle,#ddd);color:inherit;background:var(--bg-card,#fff);padding:0 21px;cursor:pointer}
-.folio-paths button:first-child{background:var(--text-primary,#111);color:var(--bg-primary,#fff)}
-.folio-paths button:focus-visible{outline:3px solid #508dfd;outline-offset:4px}
+
+
+
 .folio-index{top:94%;font-size:12px;color:var(--text-secondary);font-weight:600}
 
 .folio-index{display:flex;justify-content:center;align-items:center;gap:4px;top:93%;width:auto}
@@ -537,15 +563,15 @@ const styles = `
 .folio-title h1{font-size:clamp(32px,10.2vw,57px)}
 .folio-intro{top:71%;width:88%}
 .folio-paths{top:83%}
-.folio-paths button{font-size:14px;padding:0 16px;min-height:44px}
+
 }
 @media(max-height:570px){.folio-film{height:550px}.folio-stage{position:relative}.folio-art figure{width:min(44vw,275px)}.folio-title h1{font-size:34px}.folio-intro{top:74%}.folio-paths{top:85%}.folio-index,.folio-line{display:none}}
 @media(prefers-reduced-motion:no-preference){
 @keyframes folio-enter{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
 .folio-art,.folio-paths{animation:folio-enter .65s cubic-bezier(.2,.8,.2,1) backwards}
 .folio-paths{animation-delay:.14s}
-.folio-paths button,.folio-paths svg{transition:transform .28s ease}
-@media(hover:hover){.folio-paths button:hover{transform:translateY(-3px)}.folio-paths button:hover svg{transform:translateY(3px)}}
+
+
 }
 @media(prefers-reduced-motion:reduce){.folio-film{height:100svh}.folio-stage{position:relative}.folio-index,.folio-line{display:none}}
 
