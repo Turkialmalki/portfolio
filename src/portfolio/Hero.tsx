@@ -259,6 +259,8 @@ function animatePortfolio(root: HTMLElement) {
     const title = panel.querySelector<HTMLElement>(".folio-title")!
     const intro = panel.querySelector<HTMLElement>(".folio-intro")!
     const bar = panel.querySelector<HTMLElement>(".folio-line i")!
+    const decks = photos.map(node => Array.from(node.querySelectorAll<HTMLElement>(".tcard")))
+    const thoughts = Array.from(panel.querySelectorAll<HTMLElement>(".idea"))
     const media = win.matchMedia("(prefers-reduced-motion: reduce)")
     let current = -1,
         lastTime = 0,
@@ -292,50 +294,41 @@ function animatePortfolio(root: HTMLElement) {
         if (Math.abs(target - current) > 0.00015) schedule()
         else current = target
         const p = current
+        const calm = media.matches || root.dataset.static === "true" || h <= 550
+        const ramp = (start:number, end:number) => ease((p-start)/(end-start))
+        const leave = ramp(.015,.265), enter = ramp(.68,.94)
+        const reveal = ramp(.12,.31), exit = ramp(.61,.76)
         panel.style.setProperty("--light-x", (p * 23) + "%")
-        panel.style.setProperty("--cue-alpha", String(1 - clamp(p * 7)))
-        panel.toggleAttribute("data-cue-away", p >= 1 / 7)
-        const split = ease(p / 0.34),
-            change = ease((p - 0.36) / 0.19),
-            gather = ease((p - 0.58) / 0.32)
-        const center = ease((p - 0.14) / 0.19) - ease((p - 0.54) / 0.18)
-        const y0 = h * (mobile ? -0.135 : -0.145)
-        const side = Math.min(w * (mobile ? 0.226 : 0.225), h * 0.42)
-        const edge = w * (mobile ? 0.6 : 0.465)
-        const travel = ease(p / 0.22) - ease((p - 0.64) / 0.265)
-        const spread = side + (edge - side) * travel
-        const up = h * (mobile ? 0.225 : 0.163)
-
-        const base = mobile ? 0.81 : 0.91
-        photos.forEach((node, i) => {
-            const a = i ? ease((p - 0.56) / 0.32) : 1 - ease(p / 0.32)
-            const z = 1 - a
-            node.style.opacity = String(a)
-            node.style.visibility = a === 0 ? "hidden" : "visible"
-            node.style.pointerEvents = a > 0.95 ? "auto" : "none"
-            node.toggleAttribute("inert", a < 0.95)
-            node.querySelectorAll<HTMLElement>(".tcard").forEach((card) => {
-                const sign = Number(card.style.getPropertyValue("--sign"))
-                card.style.transform =
-                    "translate3d(" +
-                    sign * z * w * 0.38 +
-                    "px," +
-                    (sign ? sign * 0.18 : -0.32) * z * h * (i ? -1 : 1) +
-                    "px,0) rotate(" +
-                    sign * z * 14 +
-                    "deg)"
+        panel.style.setProperty("--cue-alpha", String(1-ramp(.015,.12)))
+        panel.toggleAttribute("data-cue-away",p>.12)
+        photos.forEach((node,i)=>{
+            const opacity = i ? enter : 1-leave
+            node.style.opacity=String(opacity)
+            node.style.visibility=opacity===0?"hidden":"visible"
+            node.style.pointerEvents=opacity>.94?"auto":"none"
+            node.toggleAttribute("inert",opacity<.94)
+            if(!opacity)return
+            decks[i].forEach(card=>{
+                const sign=Number(card.style.getPropertyValue("--sign"))
+                const depth=Number(card.style.getPropertyValue("--depth"))
+                const z=i?1-ramp(.67+depth*.035,.9+depth*.04):leave
+                const x=sign*z*w*(i?-.12:.25)
+                const y=(i?1:-1)*z*h*(.36-depth*.055)
+                card.style.transform="translate3d("+x+"px,"+y+"px,0) rotate("+sign*z*(i?-11:15)+"deg) scale("+(1-z*.12)+")"
             })
         })
-        const baseline = h * (short ? 0.158 : mobile ? 0.126 : 0.14)
-        title.style.transform =
-            "translate(-50%,-50%) translateY(" +
-            (baseline * (1 - center) - h * 0.055 * center) +
-            "px) scale(" +
-            (1 + center * (mobile ? 0.04 : 0.28)) +
-            ")"
-        intro.style.opacity = String(
-            1 - ease(p / 0.13) + ease((p - 0.78) / 0.13)
-        )
+        title.style.opacity=String(calm?1:reveal*(1-exit))
+        intro.style.opacity=String(calm?1:ramp(.19,.36)*(1-exit))
+        title.style.transform=calm?"translate(-50%,-50%)":"translate(-50%,-50%) translateY("+((1-reveal)*40-exit*45)+"px) scale("+(.88+.12*reveal)+")"
+        intro.style.transform=calm?"translate(-50%,-50%)":"translate(-50%,-50%) translateY("+((1-ramp(.19,.36))*32-exit*28)+"px)"
+        thoughts.forEach((bubble,i)=>{
+            const at=.275 + i*.057
+            const t=clamp((p-at)/.115)
+            const out=ramp(.555+i*.018,.675+i*.018)
+            const pop=1-Math.pow(1-t,3)*Math.cos(5*t)
+            bubble.style.opacity=String(calm?0:ease(t*2)*(1-out))
+            bubble.style.transform="translateY("+((1-pop)*19-out*32)+"px) scale("+(.64+.36*pop-out*.14)+") rotate("+([-6,5,4,-5][i])+"deg)"
+        })
         bar.style.transform = "scaleX(" + p + ")"
         const stage = p < 0.24 ? "1" : p < 0.69 ? "2" : "3"
         if (lastStep !== stage) {
@@ -437,8 +430,11 @@ export default function Hero(props) {
                 <div className="folio-intro">
                     <p>{subtitle}</p>
                 </div>
-                <a className="folio-paths" href="#journey" onClick={(e) => { e.preventDefault(); jump(e, false) }}>
-                    <span>{ar ? "مرّر لتبدأ الرحلة" : "Scroll to start the journey"}</span>
+                <div className="ideas" aria-hidden="true">
+                    {(ar ? ["وش لو؟", "نجرّبها؟", "كيف نبسّطها؟", "يلا نبنيها!"] : ["What if…", "Try it?", "Can it be simpler?", "Let’s build it!"]).map((line,i) => <span className="idea" key={i}>{line}</span>)}
+                </div>
+                <a className="folio-paths" href="#journey" aria-label={ar ? "انتقل إلى الرحلة" : "Skip to the journey"} onClick={(e)=>{e.preventDefault();jump(e,false)}}>
+                    <i className="scrollGlass" aria-hidden="true" />
                 </a>
                 <div
                     className="folio-index"
@@ -486,23 +482,12 @@ const styles = `
 [data-theme=dark] #portfolio-home .folio-stage{background:radial-gradient(ellipse at 70% 5%,#493a45,transparent 62%),linear-gradient(150deg,#243858,#111522 70%,#181e30)}
 [data-theme=dark] #portfolio-home .folio-stage::before{opacity:.07}
 #portfolio-home .folio-stage .tfan{--gap:82%}
-#portfolio-home a.folio-paths{top:auto;bottom:0;left:50%;width:max-content;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;z-index:3;color:var(--text-primary,#202731);text-decoration:none;font-size:13px;line-height:1.5;font-weight:500;animation:none;opacity:var(--cue-alpha,1)}
-#portfolio-home[dir=rtl] a.folio-paths{font-size:15px}
-.folio-paths span{opacity:.74;transition:opacity .25s}
-.folio-paths:hover span{opacity:1}
-.folio-paths:focus-visible{outline:2px solid #3978dc;outline-offset:4px}
-.folio-paths::after{content:"";width:1px;height:clamp(32px,7svh,84px);background:linear-gradient(to bottom,currentColor,transparent) center 0/100% 46% no-repeat,linear-gradient(currentColor,currentColor);opacity:.18}
-.folio-paths::before{content:"";position:absolute;bottom:0;height:clamp(32px,7svh,84px);width:2px;background:linear-gradient(transparent,currentColor,transparent);opacity:.6;transform-origin:top}
 #portfolio-home .folio-line{display:none}
 .folio-stage[data-cue-away] .folio-paths:not(:focus-visible){visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
 #portfolio-home[data-revealed=true] .tfan:first-child .tcard{animation:unfoldPortraits 1.35s cubic-bezier(.16,.8,.2,1) backwards}
 @keyframes unfoldPortraits{from{translate:calc(var(--slot)*10%) 6%;rotate:calc(var(--sign)*-5deg)}}
-#portfolio-home[data-revealed=true] .folio-paths::before{animation:threadLight 2.65s cubic-bezier(.45,0,.4,1) infinite}
-@keyframes threadLight{0%,12%{transform:translateY(-8%) scaleY(.18);opacity:0}36%{opacity:.85}77%,100%{transform:translateY(77%) scaleY(.65);opacity:0}}
 }
-@media(max-width:740px){#portfolio-home .folio-stage .tfan{--gap:54%}}
-@media(max-height:655px){#portfolio-home a.folio-paths{gap:4px;font-size:13px}.folio-paths::before,.folio-paths::after{height:26px}}
 @media(orientation:landscape) and (min-width:520px) and (max-height:570px){#portfolio-home .folio-stage a.folio-paths{position:static;justify-self:center;transform:none;min-height:38px}.folio-paths::before,.folio-paths::after{display:none}}
 .folio-film{width:100%;height:213svh;min-height:550px;background:var(--bg-primary,#fbfbfc);color:var(--text-primary,#101114);font-family:var(--font-thmanyah,"Thmanyah Sans",system-ui,sans-serif);position:relative}
 .folio-stage{position:sticky;top:0;height:100svh;min-height:550px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 35%,rgba(117,151,204,.13),transparent 66%)}
@@ -592,4 +577,50 @@ html:has(.tfan dialog[open]){overflow:hidden}
 @media(max-width:740px){.tfan{--size:min(46vw,32svh);--gap:64%;top:33%}.tdots button{width:28px}.tcap{font-size:12px}}
 @media(max-height:650px){.tfan{--size:min(42vw,29svh)}.tdots{top:99%}}
 @media(prefers-reduced-motion:reduce){.tfan *{transition:none!important}.tcard:hover .tface{transform:none}}
+@font-face{font-family:TurkiSans;src:url("/fonts/thmanyahsans-Light.woff2") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:TurkiSans;src:url("/fonts/thmanyahsans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:TurkiSans;src:url("/fonts/thmanyahsans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:TurkiSans;src:url("/fonts/thmanyahsans-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:TurkiSans;src:url("/fonts/thmanyahsans-Black.woff2") format("woff2");font-weight:900;font-display:swap}
+html body #portfolio-home,html body #portfolio-home .folio-stage :is(h1,p,span,button,a,div){font-family:TurkiSans,var(--font-thmanyah,system-ui)!important}
+#portfolio-home .folio-stage .idea{position:absolute;pointer-events:none;opacity:0;background:#ffffffdf;color:#202536;box-shadow:0 12px 34px -12px #30345333,inset 0 1px 0 #fff;border:1px solid #ffffffc9;padding:.55em 1.05em;border-radius:2em;font-size:clamp(16px,1.5vw,23px);font-weight:500;line-height:1.5;white-space:nowrap;transform-origin:bottom center}
+.idea:before,.idea:after{content:"";position:absolute;background:inherit;border-radius:50%;width:.49em;height:.49em;bottom:-.55em;right:18%}
+.idea:after{width:.25em;height:.25em;bottom:-1em;right:13%}
+.idea:nth-child(even):before{left:18%;right:auto}.idea:nth-child(even):after{left:13%;right:auto}
+#portfolio-home .idea:nth-child(1){left:19%;top:24%;background:#fffcf5}
+#portfolio-home .idea:nth-child(2){right:17%;top:19%;background:#daeaff}
+#portfolio-home .idea:nth-child(3){left:16%;top:67%;background:#e4f6ed}
+#portfolio-home .idea:nth-child(4){right:20%;top:73%;background:#fff1dd}
+#portfolio-home .folio-stage a.folio-paths{width:50px;height:68px;top:auto;bottom:4%;display:grid;place-items:center;opacity:var(--cue-alpha,1);animation:none}
+#portfolio-home a.folio-paths:before,#portfolio-home a.folio-paths:after{display:none}
+.scrollGlass{display:block;position:relative;width:24px;height:41px;border:1.4px solid currentColor;border-radius:20px;opacity:.62;background:#ffffff26}
+.scrollGlass:after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:8px;background:currentColor}
+@media(prefers-reduced-motion:no-preference){
+#portfolio-home[data-revealed=true] .scrollGlass:after{animation:glideWheel 2.1s ease-in-out infinite}
+@keyframes glideWheel{0%,12%{opacity:0;transform:translateY(0) scaleY(.5)}27%{opacity:1}72%,100%{opacity:0;transform:translateY(17px) scaleY(.55)}}
+}
+@media(min-height:571px) and (prefers-reduced-motion:no-preference){
+#portfolio-home[data-static=false]{height:303svh}
+#portfolio-home[data-static=false] .folio-stage .tfan{top:46%;--size:min(33vw,47svh,510px);--gap:77%}
+#portfolio-home[data-static=false] .folio-title{top:45%;opacity:0}
+#portfolio-home[data-static=false]:is([dir=rtl],:lang(ar)) .folio-title{top:41.5%}
+#portfolio-home[data-static=false] .folio-title h1{font-size:clamp(min(74px,11svh),min(10vw,13svh),148px);font-weight:700;line-height:1.18!important}
+#portfolio-home[data-static=false] .folio-intro{top:58%;opacity:0;width:90%}
+#portfolio-home[data-static=false] .folio-intro p{font-size:clamp(18px,1.65vw,25px);line-height:1.5;color:inherit;max-width:38ch}
+}
+@media(max-width:740px) and (min-height:571px) and (prefers-reduced-motion:no-preference){
+#portfolio-home[data-static=false] .folio-stage .tfan{--size:min(49vw,39svh);--gap:49%}
+#portfolio-home .folio-stage .idea{font-size:15px}
+#portfolio-home .idea:nth-child(1){left:7%;top:24%}
+#portfolio-home .idea:nth-child(2){right:8%;top:14%}
+#portfolio-home .idea:nth-child(3){left:6%;top:69%}
+#portfolio-home .idea:nth-child(4){right:7%;top:79%}
+#portfolio-home[data-static=false] .folio-intro p{font-size:17px;max-width:31ch}
+}
+@media(max-height:570px),(prefers-reduced-motion:reduce){
+#portfolio-home .folio-title,#portfolio-home .folio-intro{opacity:1!important}
+#portfolio-home .ideas{display:none}
+#portfolio-home .folio-stage a.folio-paths{bottom:0;height:48px}
+}
+
 `
