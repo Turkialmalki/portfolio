@@ -2,7 +2,7 @@
 "use client";
 import * as React from "react"
 
-import { useLanguage, useSiteGlobals } from "./Shared"
+import { useLanguage, useSiteGlobals, useSiteReady } from "./Shared"
 import { ASSET_BASE } from "./Content"
 
 const slides = [
@@ -291,6 +291,7 @@ function animatePortfolio(root: HTMLElement) {
         if (Math.abs(target - current) > 0.00015) schedule()
         else current = target
         const p = current
+        panel.style.setProperty("--light-x", (p * 23) + "%")
         panel.style.setProperty("--cue-alpha", String(1 - clamp(p * 7)))
         panel.toggleAttribute("data-cue-away", p >= 1 / 7)
         const split = ease(p / 0.34),
@@ -373,6 +374,7 @@ function animatePortfolio(root: HTMLElement) {
  */
 export default function Hero(props) {
     useSiteGlobals(props.smoothScroll !== false)
+    const revealed = useSiteReady()
     const { lang } = useLanguage()
     const ar = lang === "ar"
     const el = React.useRef<HTMLElement>(null)
@@ -407,6 +409,7 @@ export default function Hero(props) {
             id="portfolio-home"
             dir={ar ? "rtl" : "ltr"}
             ref={el}
+            data-revealed={String(revealed && !still)}
             data-static={String(still)}
             className="folio-film"
             aria-label={name}
@@ -433,21 +436,8 @@ export default function Hero(props) {
                 <div className="folio-intro">
                     <p>{subtitle}</p>
                 </div>
-                <a className="folio-paths" href="#journey"
-                    aria-label={ar ? "تعال معي، مرّر للأسفل أو انتقل إلى رحلتي" : "Scroll down or go to my journey"}
-                    onClick={(e) => { e.preventDefault(); jump(e, false) }}>
-                    <span>{ar ? "تعال معي" : "Scroll down"}</span>
-                    <svg aria-hidden="true" viewBox="0 0 116 56" fill="none">
-                        <path d="M12 8C32 0 58 5 58 31" stroke="currentColor" opacity=".38" strokeWidth="1.6" strokeLinecap="round" strokeDasharray=".5 4.7"/>
-                        <g className="cueFlight">
-                            <path d="M58 40L49.5 20L58 24L66.5 20Z" fill="#3978dc" stroke="#3978dc" strokeWidth="1.5" strokeLinejoin="round"/>
-                            <path d="M58 40V24L66.5 20Z" fill="#85b9ff"/>
-                        </g>
-                        <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                            <path className="cueDown" d="M52 42l6 4 6-4"/>
-                            <path className="cueDown" d="M52 48l6 4 6-4"/>
-                        </g>
-                    </svg>
+                <a className="folio-paths" href="#journey" onClick={(e) => { e.preventDefault(); jump(e, false) }}>
+                    <span>{ar ? "مرّر لتبدأ الرحلة" : "Scroll to begin"}</span>
                 </a>
                 <div
                     className="folio-index"
@@ -490,34 +480,29 @@ export default function Hero(props) {
 }
 
 const styles = `
-#portfolio-home a.folio-paths{width:max-content;min-width:104px;gap:0;flex-direction:column;z-index:3;color:var(--text-primary,#202731);text-decoration:none;font-size:14px;font-weight:550;line-height:1.4;animation:none;opacity:var(--cue-alpha,1)}
-#portfolio-home[dir=rtl] a.folio-paths{font-size:16px}
-.folio-paths span{opacity:.8}
-.folio-paths svg{width:auto;height:clamp(37px,6.2svh,54px);overflow:visible}
-[dir=rtl] .folio-paths svg{scale:-1 1}
+#portfolio-home .folio-stage{background:radial-gradient(ellipse 72% 70% at 88% 14%,#ffe5cd 0%,transparent 84%),radial-gradient(ellipse 75% 87% at 4% 8%,#c2d9fa 0%,transparent 87%),linear-gradient(167deg,#dedafa 4%,#faf1e9 53%,#edf0f8 88%,#dfe7f6)}
+#portfolio-home .folio-stage::before{content:"";position:absolute;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 46% 42% at 50% 61%,#fffaf3c9,transparent),radial-gradient(ellipse 40% 40% at 25% 90%,#d5cefa77,transparent);transform:translate3d(var(--light-x,0%),0,0)}
+[data-theme=dark] #portfolio-home .folio-stage{background:radial-gradient(ellipse at 70% 5%,#493a45,transparent 62%),linear-gradient(150deg,#243858,#111522 70%,#181e30)}
+[data-theme=dark] #portfolio-home .folio-stage::before{opacity:.07}
+#portfolio-home .folio-stage .tfan{--gap:82%}
+#portfolio-home a.folio-paths{top:auto;bottom:0;left:50%;width:max-content;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;z-index:3;color:var(--text-primary,#202731);text-decoration:none;font-size:13px;line-height:1.5;font-weight:500;animation:none;opacity:var(--cue-alpha,1)}
+#portfolio-home[dir=rtl] a.folio-paths{font-size:15px}
+.folio-paths span{opacity:.74;transition:opacity .25s}
+.folio-paths:hover span{opacity:1}
 .folio-paths:focus-visible{outline:2px solid #3978dc;outline-offset:4px}
-.folio-paths:hover span{color:#3276d8;opacity:1}
-.cueFlight{transform-origin:58px 30px}
-.cueDown{opacity:.5}
-@media(prefers-reduced-motion:no-preference){
-.cueFlight{animation:cueApproach 2.9s ease-in-out infinite}
-.cueDown{animation:cueSignal 2.9s ease-in-out infinite}
-.cueDown:last-child{animation-delay:.16s}
+.folio-paths::after{content:"";width:1px;height:clamp(32px,7svh,84px);background:linear-gradient(to bottom,currentColor,transparent) center 0/100% 46% no-repeat,linear-gradient(currentColor,currentColor);opacity:.18}
+.folio-paths::before{content:"";position:absolute;bottom:0;height:clamp(32px,7svh,84px);width:2px;background:linear-gradient(transparent,currentColor,transparent);opacity:.6;transform-origin:top}
+#portfolio-home .folio-line{display:none}
 .folio-stage[data-cue-away] .folio-paths:not(:focus-visible){visibility:hidden}
-.folio-stage[data-cue-away] .folio-paths svg *{animation-play-state:paused}
+@media(prefers-reduced-motion:no-preference){
+#portfolio-home[data-revealed=true] .tfan:first-child .tcard{animation:unfoldPortraits 1.35s cubic-bezier(.16,.8,.2,1) backwards}
+@keyframes unfoldPortraits{from{translate:calc(var(--slot)*10%) 6%;rotate:calc(var(--sign)*-5deg)}}
+#portfolio-home[data-revealed=true] .folio-paths::before{animation:threadLight 2.65s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes threadLight{0%,12%{transform:translateY(-8%) scaleY(.18);opacity:0}36%{opacity:.85}77%,100%{transform:translateY(77%) scaleY(.65);opacity:0}}
 }
-@keyframes cueApproach{
-0%,100%{opacity:0;transform:translate(-44px,-22px) rotate(-106deg) scale(.48)}
-14%{opacity:1}
-28%{transform:translate(-17px,-25px) rotate(-70deg) scale(.78)}
-48%{transform:translate(-2px,-12px) rotate(-18deg)}
-64%,84%{opacity:1;transform:translateY(0)}
-94%{opacity:0;transform:translateY(5px) scale(.8)}
-}
-@keyframes cueSignal{0%,44%,100%{opacity:.26;transform:translateY(-1px)}68%{opacity:.95;transform:translateY(2px)}}
-@media(max-height:670px){.folio-paths svg{height:32px}#portfolio-home a.folio-paths{top:84%;font-size:13px}}
-@media(orientation:landscape) and (min-width:520px) and (max-height:570px){#portfolio-home a.folio-paths{justify-self:center}}
-
+@media(max-width:740px){#portfolio-home .folio-stage .tfan{--gap:54%}}
+@media(max-height:655px){#portfolio-home a.folio-paths{gap:4px;font-size:13px}.folio-paths::before,.folio-paths::after{height:26px}}
+@media(orientation:landscape) and (min-width:520px) and (max-height:570px){#portfolio-home .folio-stage a.folio-paths{position:static;justify-self:center;transform:none;min-height:38px}.folio-paths::before,.folio-paths::after{display:none}}
 .folio-film{width:100%;height:213svh;min-height:550px;background:var(--bg-primary,#fbfbfc);color:var(--text-primary,#101114);font-family:var(--font-thmanyah,"Thmanyah Sans",system-ui,sans-serif);position:relative}
 .folio-stage{position:sticky;top:0;height:100svh;min-height:550px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 35%,rgba(117,151,204,.13),transparent 66%)}
 .folio-art{position:absolute;inset:0;pointer-events:none}
